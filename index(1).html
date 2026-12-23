@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6757e8">
+  <title>StudyFlow — Tu horario de estudio</title>
+  <style>
+    :root {
+      --bg:#f5f6fc; --surface:#fff; --text:#20223a; --muted:#70738d;
+      --primary:#6757e8; --primary-dark:#5142c9; --line:#e8e9f2;
+      --green:#e5f7ef; --green-text:#18794e; --blue:#e9f1ff;
+      --orange:#fff1df; --pink:#fdeafa; --shadow:0 12px 35px rgba(35,32,90,.08);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,input,select{font:inherit}
+    .hero{background:linear-gradient(125deg,#5142c9,#806df5);color:white;padding:34px 20px 72px}
+    .hero-inner,.container{max-width:1080px;margin:auto}
+    .brand{font-size:13px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;opacity:.85}
+    h1{font-size:clamp(29px,5vw,43px);margin:12px 0 8px;letter-spacing:-1.3px}
+    .hero p{margin:0;max-width:620px;line-height:1.55;color:#eeebff}
+    .container{padding:0 18px 50px;margin-top:-42px}
+    .layout{display:grid;grid-template-columns: minmax(290px, .9fr) minmax(0,1.35fr);gap:20px;align-items:start}
+    .panel{background:var(--surface);border:1px solid rgba(230,230,242,.9);border-radius:20px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+    h2{font-size:18px;margin:0 0 5px}
+    .sub{font-size:13px;color:var(--muted);margin:0 0 19px;line-height:1.5}
+    .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+    label{font-size:12px;font-weight:750;color:#555873}
+    input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;color:var(--text);outline:none;min-width:0}
+    input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px #6757e81c}
+    .hint{font-size:11px;color:var(--muted);line-height:1.45}
+    .item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;display:grid;grid-template-columns:minmax(0,1fr) 92px 34px;gap:8px;align-items:end}
+    .item .field{margin:0}
+    .item input{padding:9px}
+    .remove{height:37px;border:0;border-radius:9px;background:#fff0f0;color:#c34444;font-size:19px;cursor:pointer}
+    .secondary{border:1px dashed #c9c7e9;background:#faf9ff;color:var(--primary-dark);padding:10px 13px;border-radius:10px;font-weight:700;cursor:pointer;width:100%;margin-top:5px}
+    .primary{border:0;background:var(--primary);color:white;padding:13px 17px;border-radius:12px;font-weight:800;cursor:pointer;width:100%;box-shadow:0 7px 16px #6757e833}
+    .primary:hover{background:var(--primary-dark)}
+    .primary:focus-visible,.secondary:focus-visible,.remove:focus-visible{outline:3px solid #a69cff;outline-offset:2px}
+    .sleep-note{padding:11px 12px;background:var(--green);color:var(--green-text);border-radius:11px;font-size:12px;line-height:1.5;margin:6px 0 16px}
+    .warning{background:var(--orange);color:#88510d}
+    .schedule-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+    .schedule-head .sub{margin:3px 0 0}
+    .pill{font-size:11px;font-weight:800;background:#f0efff;color:var(--primary-dark);padding:7px 10px;border-radius:99px;white-space:nowrap}
+    .empty{text-align:center;padding:45px 15px;color:var(--muted)}
+    .empty-icon{font-size:38px;margin-bottom:12px}
+    .event{display:grid;grid-template-columns:78px 12px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid #f0f0f6;align-items:start}
+    .event:last-child{border-bottom:0}
+    .time{font-size:12px;font-weight:800;color:#666984;padding-top:3px;font-variant-numeric:tabular-nums}
+    .dot{width:10px;height:10px;border-radius:50%;margin-top:5px;background:var(--primary)}
+    .event-card{padding:10px 12px;border-radius:11px;background:#f5f3ff}
+    .event-card strong{font-size:13px;display:block}
+    .event-card small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+    .event.study .event-card{background:var(--blue)} .event.study .dot{background:#4785df}
+    .event.break .event-card{background:var(--green)} .event.break .dot{background:#2ca36e}
+    .event.fixed .event-card{background:var(--orange)} .event.fixed .dot{background:#df963b}
+    .event.meal .event-card{background:var(--pink)} .event.meal .dot{background:#ce69ad}
+    .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:17px 0}
+    .stat{background:#f8f8fd;border-radius:12px;padding:12px}
+    .stat b{font-size:20px;display:block}.stat span{font-size:11px;color:var(--muted)}
+    .actions{display:flex;gap:9px;margin-top:15px}.actions button{flex:1}
+    .print{background:#f1f0ff;color:var(--primary-dark);border:0;border-radius:10px;padding:11px;font-weight:750;cursor:pointer}
+    .footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
+    @media(max-width:800px){.layout{grid-template-columns:1fr}.container{margin-top:-38px}.hero{padding-bottom:65px}}
+    @media(max-width:460px){.panel{padding:17px}.field-grid{gap:9px}.item{grid-template-columns:minmax(0,1fr) 76px 32px;padding:9px}.event{grid-template-columns:66px 10px minmax(0,1fr);gap:8px}.summary{gap:6px}.stat{padding:10px 8px}.stat b{font-size:17px}.actions{flex-direction:column}}
+    @media print{body{background:white}.hero{background:white;color:#222;padding:10px 0 20px}.hero p,.brand{color:#555}.container{margin:0;padding:0}.layout{display:block}.layout>section:first-child,.actions,.footer{display:none!important}.panel{box-shadow:none;border:0;padding:0}.schedule-panel{display:block}.event-card{break-inside:avoid}}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="brand">✦ StudyFlow</div>
+      <h1>Tu tiempo, bien organizado.</h1>
+      <p>Crea un horario de estudio realista después del insti, con pausas, tiempo para tus cosas y horas suficientes para dormir.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="layout">
+      <section>
+        <div class="panel">
+          <h2>1. Tu rutina</h2>
+          <p class="sub">Indica cuándo acaba el insti y el horario en el que quieres dormir.</p>
+          <div class="field-grid">
+            <div class="field"><label for="schoolEnd">Sales del insti</label><input id="schoolEnd" type="time" value="15:00"></div>
+            <div class="field"><label for="wake">Hora de levantarte</label><input id="wake" type="time" value="07:00"></div>
+            <div class="field"><label for="bed">Hora de acostarte</label><input id="bed" type="time" value="23:00"></div>
+            <div class="field"><label for="studyLimit">Máximo seguido estudiando</label><select id="studyLimit"><option value="40">40 minutos</option><option value="50" selected>50 minutos</option><option value="60">60 minutos</option></select></div>
+          </div>
+          <div id="sleepInfo" class="sleep-note">Dormirías 8 horas.</div>
+        </div>
+
+        <div class="panel">
+          <h2>2. Cosas que tienes que hacer</h2>
+          <p class="sub">Añade deberes, exámenes o tareas. Pon el tiempo aproximado que necesitas.</p>
+          <div id="tasks"></div>
+          <button class="secondary" id="addTask" type="button">＋ Añadir tarea</button>
+        </div>
+
+        <div class="panel">
+          <h2>3. Horas ocupadas</h2>
+          <p class="sub">Añade actividades que no puedes mover (entrenos, clases, citas...). El resto del tiempo se podrá organizar.</p>
+          <div id="commitments"></div>
+          <button class="secondary" id="addCommitment" type="button">＋ Añadir actividad fija</button>
+          <p class="hint" style="margin-top:12px">Si no tienes ninguna actividad fija, deja esta sección vacía.</p>
+        </div>
+        <button class="primary" id="generate" type="button">✨ Crear mi horario automáticamente</button>
+      </section>
+
+      <section class="panel schedule-panel">
+        <div class="schedule-head">
+          <div><h2>Tu horario</h2><p class="sub">Tu plan para después del insti.</p></div>
+          <span class="pill" id="status">Aún sin crear</span>
+        </div>
+        <div id="result">
+          <div class="empty"><div class="empty-icon">🗓️</div><strong>Tu horario aparecerá aquí</strong><p>Añade tus tareas y pulsa «Crear mi horario».</p></div>
+        </div>
+      </section>
+    </div>
+    <div class="footer">StudyFlow · Un buen horario también deja espacio para descansar.</div>
+  </main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const tasksEl = $('tasks'), commitmentsEl = $('commitments');
+  let taskCount = 0, commitmentCount = 0, lastSchedule = [];
+
+  function timeToMin(value) {
+    if (!value || !/^\\d{2}:\\d{2}$/.test(value)) return null;
+    const [h,m] = value.split(':').map(Number);
+    return h*60+m;
+  }
+  function fmt(min) {
+    min = ((min % 1440) + 1440) % 1440;
+    return String(Math.floor(min/60)).padStart(2,'0') + ':' + String(min%60).padStart(2,'0');
+  }
+  function durationText(n) { return n >= 60 ? `${Math.floor(n/60)} h${n%60 ? ` ${n%60} min` : ''}` : `${n} min`; }
+
+  function addTask(name='', minutes=45) {
+    const id = ++taskCount, row = document.createElement('div');
+    row.className='item';
+    row.innerHTML = `<div class="field"><label for="taskName${id}">Tarea</label><input id="taskName${id}" type="text" maxlength="70" placeholder="Ej. Matemáticas" value=""></div>
+      <div class="field"><label for="taskTime${id}">Minutos</label><input id="taskTime${id}" type="number" min="10" max="300" step="5" value="${minutes}"></div>
+      <button class="remove" type="button" aria-label="Eliminar tarea" title="Eliminar">×</button>`;
+    row.querySelector(`#taskName${id}`).value=name;
+    row.querySelector('button').addEventListener('click',()=>row.remove());
+    tasksEl.appendChild(row);
+  }
+  function addCommitment(name='', start='17:00', end='18:00') {
+    const id=++commitmentCount, row=document.createElement('div');
+    row.className='item';
+    row.style.gridTemplateColumns='minmax(0,1fr) 80px 80px 32px';
+    row.innerHTML=`<div class="field"><label for="fixedName${id}">Actividad</label><input id="fixedName${id}" type="text" maxlength="70" placeholder="Ej. Entrenamiento"></div>
+      <div class="field"><label for="fixedStart${id}">Desde</label><input id="fixedStart${id}" type="time" value="${start}"></div>
+      <div class="field"><label for="fixedEnd${id}">Hasta</label><input id="fixedEnd${id}" type="time" value="${end}"></div>
+      <button class="remove" type="button" aria-label="Eliminar actividad" title="Eliminar">×</button>`;
+    row.querySelector(`#fixedName${id}`).value=name;
+    row.querySelector('button').addEventListener('click',()=>row.remove());
+    commitmentsEl.appendChild(row);
+  }
+  function updateSleep() {
+    const wake=timeToMin($('wake').value), bed=timeToMin($('bed').value), box=$('sleepInfo');
+    if(wake===null||bed===null){box.textContent='Introduce las horas de sueño.';box.className='sleep-note warning';return;}
+    let sleep=(wake-bed+1440)%1440;
+    if(sleep===0) sleep=1440;
+    box.textContent=`Dormirías ${durationText(sleep)}. ${sleep<480?'Intenta reservar al menos 8 horas para descansar.':'¡Tienes al menos 8 horas de sueño previstas!'}`;
+    box.className='sleep-note'+(sleep<480?' warning':'');
+  }
+  $('wake').addEventListener('change',updateSleep);
+  $('bed').addEventListener('change',updateSleep);
+  $('addTask').addEventListener('click',()=>addTask());
+  $('addCommitment').addEventListener('click',()=>addCommitment());
+  addTask('Deberes',45); addTask('Repasar para un examen',40);
+
+  function makeSchedule() {
+    const start=timeToMin($('schoolEnd').value), bedRaw=timeToMin($('bed').value);
+    const wake=timeToMin($('wake').value);
+    if(start===null||bedRaw===null||wake===null){alert('Completa las horas de tu rutina.');return;}
+    let end=bedRaw;
+    if(end<=start) end+=1440;
+    if(end-start<60){alert('Entre la salida del insti y la hora de dormir debe haber al menos una hora.');return;}
+    let sleep=(wake-bedRaw+1440)%1440; if(sleep===0)sleep=1440;
+    if(sleep<480 && !confirm('Has indicado menos de 8 horas de sueño. ¿Quieres crear el horario igualmente?')) return;
+
+    const tasks=[...tasksEl.querySelectorAll('.item')].map((r,i)=>({
+      name:r.querySelector('input[type=text]').value.trim()||`Tarea ${i+1}`,
+      remaining:Math.max(10,Math.min(300,Number(r.querySelector('input[type=number]').value)||30))
+    }));
+    const fixed=[];
+    for(const r of commitmentsEl.querySelectorAll('.item')){
+      const inputs=r.querySelectorAll('input');
+      const a=timeToMin(inputs[1].value), b=timeToMin(inputs[2].value);
+      if(a===null||b===null||a===b){alert('Revisa las horas de las actividades fijas.');return;}
+      let s=a,e=b;if(e<=s)e+=1440;
+      if(s<start)s+=1440;if(e<start)e+=1440;
+      if(s<end && e>start) fixed.push({start:Math.max(start,s),end:Math.min(end,e),name:inputs[0].value.trim()||'Actividad fija'});
+    }
+    fixed.sort((a,b)=>a.start-b.start);
+    for(let i=1;i<fixed.length;i++){if(fixed[i].start<fixed[i-1].end){alert('Hay actividades fijas que se solapan.');return;}}
+    if(fixed.some(x=>x.end<=x.start)){alert('Una actividad fija queda fuera del horario disponible.');return;}
+
+    const events=[];
+    const add=(s,e,name,type,detail='')=>{if(e>s)events.push({start:s,end:e,name,type,detail});};
+    let cursor=start;
+    // Tiempo para llegar a casa, merendar y desconectar.
+    const resetEnd=Math.min(start+45,end);
+    add(start,resetEnd,'Llegar a casa y desconectar','break','Merienda y un rato para ti');
+    cursor=resetEnd;
+    let taskIndex=0, guard=0;
+    const limit=Number($('studyLimit').value);
+    const breaks=fixed.slice();
+    while(cursor<end && guard++<300){
+      const nextFixed=breaks.find(x=>x.start>=cursor && x.end>cursor);
+      if(nextFixed && nextFixed.start<=cursor){
+        add(cursor,nextFixed.end,nextFixed.name,'fixed','Actividad fija');
+        cursor=nextFixed.end; continue;
+      }
+      const nextBlock=nextFixed?nextFixed.start:end;
+      if(cursor>=nextBlock){cursor=nextFixed?nextFixed.end:end;continue;}
+      // Reserva una pausa/comida al acercarse la hora habitual de cenar.
+      const dinnerStart=start+Math.max(180, Math.min(300, Math.floor((end-start)*0.55)));
+      if(cursor<dinnerStart && dinnerStart<nextBlock && dinnerStart<end && dinnerStart-cursor>25){
+        const room=dinnerStart-cursor;
+        if(tasks.some(t=>t.remaining>0)){
+          const t=tasks.find(t=>t.remaining>0);
+          const chunk=Math.min(t.remaining,limit,room);
+          if(chunk>=15){add(cursor,cursor+chunk,t.name,'study',`Estudio · ${durationText(chunk)}`);t.remaining-=chunk;cursor+=chunk;}
+          else cursor=dinnerStart;
+        }else cursor=dinnerStart;
+        if(cursor>=dinnerStart){const d=Math.min(40,end-cursor,nextBlock-cursor);add(cursor,cursor+d,'Cena y descanso','meal','Desconecta un rato');cursor+=d;}
+        continue;
+      }
+      const t=tasks.find(t=>t.remaining>0);
+      if(t){
+        const chunk=Math.min(t.remaining,limit,nextBlock-cursor);
+        if(chunk>=15){add(cursor,cursor+chunk,t.name,'study',`Estudio · ${durationText(chunk)}`);t.remaining-=chunk;cursor+=chunk;}
+        else {add(cursor,nextBlock,'Tiempo libre','break','Descansa o haz algo que te guste');cursor=nextBlock;}
+      }else{
+        add(cursor,nextBlock,'Tiempo libre','break','Descansa, disfruta o prepara el día siguiente');
+        cursor=nextBlock;
+      }
+      if(cursor<end && cursor<nextBlock && tasks.some(x=>x.remaining>0)){
+        const pause=Math.min(10,nextBlock-cursor,end-cursor);
+        if(pause>0){add(cursor,cursor+pause,'Pausa','break','Levántate, bebe agua y descansa');cursor+=pause;}
+      }
+    }
+    // Si queda una actividad fija que no se ha alcanzado por estar al final.
+    fixed.forEach(f=>{if(!events.some(e=>e.type==='fixed'&&e.start===f.start))add(f.start,f.end,f.name,'fixed','Actividad fija');});
+    events.sort((a,b)=>a.start-b.start);
+    const remaining=tasks.filter(t=>t.remaining>0);
+    lastSchedule=events;
+    render(events, start, end, sleep, remaining);
+  }
+
+  function render(events,start,end,sleep,remaining){
+    $('status').textContent='Horario creado';
+    const study=events.filter(e=>e.type==='study').reduce((n,e)=>n+e.end-e.start,0);
+    const free=events.filter(e=>e.type==='break'||e.type==='meal').reduce((n,e)=>n+e.end-e.start,0);
+    let html=`<div class="summary">
+      <div class="stat"><b>${durationText(study)}</b><span>Estudio planificado</span></div>
+      <div class="stat"><b>${durationText(free)}</b><span>Pausas y tiempo libre</span></div>
+      <div class="stat"><b>${durationText(sleep)}</b><span>Sueño previsto</span></div>
+    </div><div>`;
+    if(!events.length) html+='<p>No hay tiempo disponible en el tramo indicado.</p>';
+    for(const e of events){
+      html+=`<div class="event ${e.type}"><div class="time">${fmt(e.start)}<br>${fmt(e.end)}</div><div class="dot"></div><div class="event-card"><strong>${escapeHtml(e.name)}</strong><small>${escapeHtml(e.detail||'')}</small></div></div>`;
+    }
+    html+='</div>';
+    if(remaining.length){
+      html+=`<div class="sleep-note warning" style="margin-top:16px"><strong>Ojo:</strong> No ha cabido todo. Queda por planificar: ${remaining.map(t=>`${escapeHtml(t.name)} (${durationText(t.remaining)})`).join(', ')}. Prueba a reducir tareas, mover alguna actividad o reservar más tiempo otro día. No recortes horas de sueño para meterlo todo.</div>`;
+    }else{
+      html+='<div class="sleep-note" style="margin-top:16px">¡Listo! El horario incluye tus tareas y deja huecos para descansar. Puedes ajustarlo si un día necesitas más tiempo.</div>';
+    }
+    html+=`<div class="actions"><button class="print" id="printBtn" type="button">⎙ Imprimir / Guardar PDF</button><button class="print" id="editBtn" type="button">↻ Volver a editar</button></div>`;
+    $('result').innerHTML=html;
+    $('printBtn').addEventListener('click',()=>window.print());
+    $('editBtn').addEventListener('click',()=>$('schoolEnd').focus());
+  }
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  $('generate').addEventListener('click',makeSchedule);
+  updateSleep();
+})();
+</script>
+</body>
+</html>
